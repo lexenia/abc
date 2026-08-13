@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABC Bank · AI-first concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght,wdth@0,100..900,62..125;1,100..900,62..125&family=Fragment+Mono&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ground:#F5F7F4;
+    --surface:#FDFEFC;
+    --raised:#F0F3EF;
+    --ink:#10140F;
+    --ink-2:#5A625A;
+    --ink-3:#8A928A;
+    --line:#E1E6E0;
+    --brand:#1E6B4F;
+    --brand-soft:#E4F0EA;
+    --brand-mid:#7FBFA3;
+    --red:#B0472E;
+    --red-soft:#FBEDE8;
+    --amber:#A96A15;
+    --amber-soft:#FBF3E0;
+    --r:16px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{
+    font-family:'Archivo',sans-serif;background:var(--ground);color:var(--ink);
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+    padding:clamp(12px,3vw,40px);font-feature-settings:"ss01";
+  }
+  .num{font-variant-numeric:tabular-nums;}
+  .mono{font-family:'Fragment Mono',monospace;}
+
+  .device{
+    width:min(400px,100%);background:var(--surface);
+    border:1px solid var(--line);border-radius:44px;
+    box-shadow:0 30px 60px -30px rgba(16,20,15,.18);
+    overflow:hidden;display:flex;flex-direction:column;
+    height:min(880px,94vh);position:relative;
+  }
+  .statusbar{
+    display:flex;justify-content:space-between;padding:16px 26px 8px;
+    font-family:'Fragment Mono',monospace;font-size:11px;color:var(--ink-3);flex-shrink:0;
+  }
+  .apphead{display:flex;align-items:center;gap:10px;padding:28px 22px 12px;flex-shrink:0;}
+  .bmark{width:26px;height:26px;border-radius:9px;background:var(--brand);
+    display:grid;place-items:center;color:#fff;
+    font-family:'Fragment Mono',monospace;font-size:10px;font-weight:700;}
+  .apphead b{font-size:15px;font-weight:600;}
+  .device.damage #simtoggle{background:var(--red);border-color:var(--red);color:#fff;}
+
+  .scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:96px;}
+  .scroll::-webkit-scrollbar{width:0;}
+  section{padding:14px 22px 2px;}
+  .label{
+    font-family:'Fragment Mono',monospace;font-size:10px;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--ink-3);
+    display:flex;justify-content:space-between;margin-bottom:11px;
+  }
+  .label .n{color:var(--brand);}
+
+  /* ═══ the verdict ═══ */
+  .verdict{padding-top:8px;}
+  .verdict h1{
+    font-weight:500;font-stretch:112%;font-size:31px;letter-spacing:-.032em;line-height:1.06;
+  }
+  .verdict h1 em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;}
+  .receipts{
+    font-family:'Fragment Mono',monospace;font-size:8.5px;color:var(--ink-3);
+    letter-spacing:.03em;margin-top:8px;
+  }
+  .horizons{border-top:1px solid var(--line);padding:6px 0;}
+  .hrow{
+    display:flex;align-items:center;gap:11px;padding:9px 16px;
+    font-size:13px;position:relative;cursor:pointer;
+  }
+  .hrow::before{
+    content:"";position:absolute;left:19px;top:0;bottom:0;width:2px;
+    background:var(--line);
+  }
+  .hrow:first-child::before{top:50%;}
+  .hrow:last-child::before{bottom:50%;}
+  .hrow .hdot{width:8px;height:8px;border-radius:50%;flex:0 0 8px;
+    position:relative;z-index:1;box-shadow:0 0 0 3px var(--surface);}
+  .hdot.ok{background:var(--brand-mid);}
+  .hdot.tight{background:#E8B84B;}
+  .hdot.bad{background:var(--red);}
+  .hrow b{font-weight:600;width:66px;}
+  .hrow span{flex:1;color:var(--ink-2);font-size:12px;line-height:1.4;}
+  .balrow{
+    display:flex;align-items:baseline;gap:8px;margin-top:10px;
+    font-size:12px;color:var(--ink-3);
+  }
+  .balrow b{font-weight:600;color:var(--ink);font-size:13px;}
+  .accounts{display:flex;flex-direction:column;gap:9px;margin-top:16px;}
+  .acct{border:1px solid var(--line);border-radius:var(--r);
+    background:var(--surface);overflow:hidden;}
+  .acct .al{font-family:'Fragment Mono',monospace;font-size:11.5px;
+    text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3);}
+  .acct-head{display:flex;align-items:flex-start;justify-content:space-between;
+    padding:15px 16px 13px;}
+  .acct-head b{font-weight:600;font-stretch:110%;font-size:30px;letter-spacing:-.03em;}
+  .acct-sub{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;}
+  .acct-sub b{font-weight:600;font-stretch:108%;font-size:22px;letter-spacing:-.025em;}
+  .acct-goal{padding-bottom:14px;}
+  .goaltrack{height:8px;border-radius:99px;background:var(--raised);overflow:hidden;margin:0 16px;}
+  .goalfill{display:block;height:100%;border-radius:99px;background:var(--brand-mid);}
+  .goalmeta{font-size:10.5px;color:var(--ink-3);margin:7px 16px 0;}
+
+  /* ═══ damage control plan ═══ */
+  .plan{display:none;border:1px solid var(--red);background:var(--red-soft);
+    border-radius:var(--r);padding:14px 15px;margin-top:14px;}
+  .device.damage .plan{display:block;animation:rise .4s cubic-bezier(.2,.8,.2,1) both;}
+  .plan .pt{font-size:13px;font-weight:600;margin-bottom:4px;}
+  .plan p{font-size:12px;line-height:1.5;color:var(--ink-2);}
+  .plan p b{color:var(--ink);}
+  .steps{margin-top:11px;display:grid;gap:7px;}
+  .step{
+    display:flex;align-items:center;gap:9px;background:var(--surface);
+    border:1px solid var(--line);border-radius:11px;padding:10px 12px;
+    font-size:12px;cursor:pointer;transition:transform .15s;
+  }
+  .step:active{transform:scale(.98);}
+  .step .sn{font-family:'Fragment Mono',monospace;font-size:8.5px;color:var(--red);}
+  .step b{font-weight:600;flex:1;}
+  .step span{color:var(--ink-3);font-size:10.5px;}
+  .step.done{opacity:.55;}
+  .step.done b::after{content:" ✓";color:var(--brand);}
+  .plan .save{
+    margin-top:10px;font-family:'Fragment Mono',monospace;font-size:9px;
+    color:var(--red);letter-spacing:.03em;
+  }
+
+  /* ═══ what-if ═══ */
+  .whatif .chips{display:flex;gap:7px;flex-wrap:wrap;}
+  .wchip{
+    font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:99px;
+    padding:8px 13px;background:var(--surface);cursor:pointer;transition:all .2s;
+  }
+  .wchip.on{background:var(--ink);border-color:var(--ink);color:var(--surface);}
+
+  /* ═══ noticed stack ═══ */
+  .stack{display:grid;gap:9px;}
+  .card{
+    border:1px solid var(--line);border-radius:var(--r);padding:13px 15px;
+    background:var(--surface);
+  }
+  .card .chead{display:flex;align-items:center;gap:9px;}
+  .card .chead b{font-size:13px;font-weight:600;flex:1;letter-spacing:-.01em;}
+  .card p{font-size:12px;line-height:1.5;color:var(--ink-2);margin-top:6px;}
+  .card p b{color:var(--ink);}
+  .subrows{margin-top:9px;border:1px solid var(--line);border-radius:10px;overflow:hidden;}
+  .subrow{display:flex;justify-content:space-between;align-items:center;gap:8px;
+    padding:9px 12px;border-bottom:1px solid var(--line);font-size:12px;}
+  .subrow:last-child{border-bottom:none;}
+  .subrow span{color:var(--ink-2);}
+  .subrow small{color:var(--ink-3);font-size:10px;display:block;}
+  .cbtn{
+    font-size:11px;font-weight:600;border:1px solid var(--line);border-radius:99px;
+    padding:5px 12px;cursor:pointer;background:var(--surface);transition:all .2s;
+    font-family:'Archivo',sans-serif;white-space:nowrap;
+  }
+  .cbtn:active{transform:scale(.95);}
+  .cbtn.confirm{background:var(--red);border-color:var(--red);color:#fff;}
+  .cbtn.donetag{border-color:var(--brand);color:var(--brand);pointer-events:none;}
+  .cacts{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap;}
+  .cacts.stack{flex-direction:column;align-items:flex-start;}
+  .cacts .cbtn{font-size:12.5px;padding:9px 16px;}
+  .cacts .cbtn.primary{background:var(--ink);border-color:var(--ink);color:var(--surface);}
+
+  /* ═══ chat ═══ */
+  .chatlog{display:grid;gap:8px;}
+  .ub{justify-self:end;background:var(--ink);color:var(--surface);
+    border-radius:13px 13px 3px 13px;padding:8px 13px;font-size:12.5px;max-width:88%;
+    animation:rise .3s both;}
+  .ab{font-size:12.5px;line-height:1.55;animation:rise .3s both;}
+  .ab .alist{margin-top:8px;display:grid;gap:6px;}
+  .alist .ai{
+    display:flex;gap:9px;align-items:center;border:1px solid var(--line);
+    border-radius:11px;padding:9px 12px;font-size:12px;cursor:pointer;
+  }
+  .alist .ai:active{background:var(--brand-soft);}
+  .alist .an{font-family:'Fragment Mono',monospace;font-size:8.5px;color:var(--brand);}
+  .alist b{font-weight:600;flex:1;}
+  .alist span{font-size:10px;color:var(--ink-3);}
+
+  /* ═══ ask page ═══ */
+  .askhead{display:flex;align-items:center;justify-content:space-between;
+    padding:4px 0 14px;}
+  .askhead h2{font-weight:600;font-stretch:110%;font-size:22px;letter-spacing:-.025em;}
+  .newthread{font-size:12px;font-weight:600;color:var(--brand);
+    border:1px solid var(--line);border-radius:99px;padding:7px 13px;
+    cursor:pointer;background:var(--surface);transition:all .2s;}
+  .newthread:active{transform:scale(.95);background:var(--brand-soft);}
+  .tlist{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;}
+  .thread{padding:13px 15px;border-bottom:1px solid var(--line);cursor:pointer;
+    background:var(--surface);transition:background .2s;}
+  .thread:last-child{border-bottom:none;}
+  .thread:active{background:var(--brand-soft);}
+  .th-t{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
+  .th-t b{font-size:13.5px;font-weight:600;letter-spacing:-.01em;}
+  .th-time{font-size:8.5px;color:var(--ink-3);text-transform:uppercase;
+    letter-spacing:.05em;flex-shrink:0;}
+  .thread p{font-size:11.5px;color:var(--ink-3);margin-top:3px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .backlink{font-size:12px;font-weight:600;color:var(--brand);cursor:pointer;}
+  .composer{display:flex;align-items:center;gap:8px;border:1px solid var(--line);
+    border-radius:99px;padding:6px 6px 6px 16px;margin-top:16px;background:var(--surface);}
+  .composer input{flex:1;border:none;outline:none;background:transparent;
+    font-family:'Archivo',sans-serif;font-size:13px;color:var(--ink);}
+  .composer input::placeholder{color:var(--ink-3);}
+  .sendb{width:32px;height:32px;border-radius:50%;border:none;cursor:pointer;
+    background:var(--brand);color:#fff;font-size:13px;display:grid;place-items:center;}
+
+  /* handles entry + screen */
+  .handles{
+    border:1px solid var(--line);border-radius:var(--r);background:var(--surface);
+    padding:14px 16px;font-size:13px;display:flex;align-items:center;gap:6px;
+    cursor:pointer;transition:background .2s;
+  }
+  .handles:active{background:var(--brand-soft);}
+  .handles b{font-weight:600;}
+  .handles .hmark{color:var(--brand);font-size:14px;}
+  .handles .harrow{margin-left:auto;color:var(--ink-2);}
+  .rule{border:1px solid var(--line);border-radius:var(--r);padding:13px 15px;
+    margin-bottom:9px;background:var(--surface);transition:opacity .25s;}
+  .rule.offered{border-style:dashed;border-color:var(--brand-mid);}
+  .rule.paused{opacity:.5;}
+  .rule .rt{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .rule .rt b{font-size:13.5px;font-weight:600;letter-spacing:-.01em;line-height:1.3;}
+  .rmeta{font-size:12px;line-height:1.5;color:var(--ink-2);margin-top:6px;}
+  .cbtn.go{background:var(--brand);border-color:var(--brand);color:#fff;}
+  .rec-empty{font-size:12px;color:var(--ink-3);}
+  .recrow{display:flex;gap:10px;font-size:12px;padding:8px 0;border-bottom:1px solid var(--line);align-items:baseline;}
+  .recrow:last-child{border-bottom:none;}
+  .recrow .rd{font-family:'Fragment Mono',monospace;font-size:8px;color:var(--ink-3);flex-shrink:0;}
+  .recrow .rx{color:var(--ink-2);line-height:1.45;}
+  .recrow .rx b{color:var(--ink);font-weight:600;}
+
+  /* ═══ detail screens ═══ */
+  .shead{display:flex;align-items:center;gap:10px;padding:4px 0 14px;}
+  .back{width:28px;height:28px;border:1px solid var(--line);border-radius:10px;
+    display:grid;place-items:center;font-size:13px;color:var(--ink-2);cursor:pointer;
+    transition:all .2s;flex-shrink:0;}
+  .back:active{transform:scale(.92);background:var(--brand-soft);}
+  .shead b{font-size:15px;font-weight:600;letter-spacing:-.01em;flex:1;}
+  .shead .stag{font-family:'Fragment Mono',monospace;font-size:8px;color:var(--ink-3);
+    text-transform:uppercase;letter-spacing:.05em;}
+
+  /* 03 what-if */
+  .safehead .mono{font-size:9px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;}
+  .safehead b{display:block;font-weight:600;font-stretch:112%;font-size:34px;
+    letter-spacing:-.03em;margin-top:3px;color:var(--brand);}
+  .safehead span{font-size:11px;color:var(--ink-3);}
+  .wchips{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap;}
+  .wchips .wchip{text-align:center;padding:8px 13px;display:inline-flex;
+    align-items:center;gap:7px;}
+  .wchip .x{font-size:12px;opacity:.55;line-height:1;}
+  .wchip.on .x{opacity:.8;}
+  .wfadd{display:flex;align-items:center;gap:8px;border:1px solid var(--line);
+    border-radius:99px;padding:5px 5px 5px 15px;margin-top:8px;background:var(--surface);
+    transition:border-color .3s;}
+  .wfadd.err{border-color:var(--red);}
+  .wfadd input{flex:1;border:none;outline:none;background:transparent;
+    font-family:'Archivo',sans-serif;font-size:12.5px;color:var(--ink);min-width:0;}
+  .wfadd input::placeholder{color:var(--ink-3);}
+  .wfadd .sendb{width:30px;height:30px;font-size:15px;}
+  .curve{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;}
+  .curve svg{width:100%;height:110px;display:block;}
+  .curve .ck{display:flex;gap:12px;margin-top:8px;font-family:'Fragment Mono',monospace;
+    font-size:8px;color:var(--ink-3);}
+  .ck i{font-style:normal;display:flex;align-items:center;gap:4px;}
+  .ck em{width:10px;height:2px;background:var(--brand-mid);display:block;font-style:normal;}
+  .ck em.dash{background:repeating-linear-gradient(90deg,var(--red) 0 3px,transparent 3px 6px);}
+  .wverdict{border:1px solid var(--line);border-radius:12px;padding:11px 13px;
+    font-size:12px;line-height:1.55;color:var(--ink-2);margin-top:10px;}
+  .wverdict b{color:var(--ink);}
+  .wverdict .ok{color:var(--brand);font-weight:700;}
+  .wverdict .tight{color:var(--amber);font-weight:700;}
+
+  /* 04 transaction */
+  .txhead{display:flex;gap:11px;align-items:center;margin-bottom:12px;}
+  .txico{width:40px;height:40px;border-radius:13px;background:var(--raised);
+    display:grid;place-items:center;font-size:17px;flex-shrink:0;}
+  .txhead b{font-size:15px;font-weight:600;display:block;letter-spacing:-.01em;}
+  .txhead span{font-size:10.5px;color:var(--ink-3);}
+  .txamt{margin-left:auto;font-weight:600;font-stretch:110%;font-size:20px;letter-spacing:-.02em;}
+  .anomaly{border:1px solid #E8B84B;background:#FBF6E8;border-radius:13px;
+    padding:12px 13px;font-size:12px;line-height:1.5;color:var(--ink-2);}
+  .anomaly b{color:var(--ink);}
+  .hist{border:1px solid var(--line);border-radius:13px;padding:12px 13px;margin-top:10px;}
+  .hist svg{width:100%;height:54px;display:block;}
+  .isnorm{display:flex;gap:8px;margin-top:12px;}
+  .isnorm span{flex:1;text-align:center;font-size:12px;font-weight:600;
+    border:1px solid var(--line);border-radius:99px;padding:10px 0;cursor:pointer;
+    transition:all .15s;}
+  .isnorm span:active{transform:scale(.97);}
+  .isnorm .bad{border-color:var(--red);color:var(--red);}
+  .txresult{margin-top:10px;font-size:11.5px;color:var(--ink-2);min-height:32px;line-height:1.5;}
+  .txresult b{color:var(--ink);}
+
+  /* 06 upcoming timeline */
+  .tl{position:relative;padding-left:18px;}
+  .tl::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:1.5px;background:var(--line);}
+  .tlrow{position:relative;padding:9px 0 9px 8px;}
+  .tlrow::before{content:"";position:absolute;left:-17.5px;top:14px;width:9px;height:9px;
+    border-radius:50%;background:var(--brand-mid);}
+  .tlrow.tight::before{background:#E8B84B;}
+  .tlrow.in::before{background:var(--ink);}
+  .tlrow.off::before{background:var(--line);}
+  .tlrow .tld{font-family:'Fragment Mono',monospace;font-size:8px;color:var(--ink-3);text-transform:uppercase;display:block;margin-bottom:4px;}
+  .tlrow .tlm{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+  .tlrow .tlm b{font-size:12.5px;font-weight:600;}
+  .tlrow .tlm .tv{font-weight:600;font-size:12.5px;}
+  .tv.in{color:var(--brand);}
+  .tlrow .tls{font-size:10.5px;color:var(--ink-3);margin-top:3px;}
+  .tlrow.off .tlm b{text-decoration:line-through;color:var(--ink-3);}
+  .tlact{
+    display:inline-block;margin-top:7px;border:1px solid var(--line);border-radius:99px;
+    padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer;
+    background:var(--surface);transition:all .2s;
+  }
+  .tlact:active{transform:scale(.96);}
+  .tlact.done{border-color:var(--brand);color:var(--brand);pointer-events:none;}
+
+  /* liquid glass nav */
+  .glassnav{
+    position:absolute;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;
+    display:flex;gap:2px;padding:5px;border-radius:99px;
+    background:rgba(253,254,252,.5);
+    -webkit-backdrop-filter:blur(20px) saturate(1.7);
+    backdrop-filter:blur(20px) saturate(1.7);
+    border:1px solid rgba(255,255,255,.65);
+    box-shadow:
+      0 12px 32px -12px rgba(16,20,15,.28),
+      inset 0 1px 0 rgba(255,255,255,.8),
+      inset 0 -1px 0 rgba(16,20,15,.04);
+  }
+  .gtab{
+    display:flex;flex-direction:column;align-items:center;gap:1px;
+    min-width:74px;padding:8px 14px;border-radius:99px;cursor:pointer;
+    font-size:10px;font-weight:600;color:var(--ink-2);
+    transition:background .25s, color .25s;
+  }
+  .gtab .gi{font-size:15px;line-height:1;height:15px;display:grid;place-items:center;}
+  .gtab .gi svg{display:block;}
+  .gtab.on{
+    color:var(--brand);
+    background:rgba(255,255,255,.75);
+    box-shadow:0 2px 8px -2px rgba(16,20,15,.14), inset 0 1px 0 rgba(255,255,255,.9);
+  }
+  .gtab:active{transform:scale(.94);}
+  .gtab{position:relative;}
+  .gbadge{
+    position:absolute;top:5px;right:16px;min-width:16px;height:16px;padding:0 4px;
+    border-radius:99px;background:var(--brand);color:#fff;
+    font-size:9px;font-weight:700;display:grid;place-items:center;
+    box-shadow:0 0 0 2px rgba(253,254,252,.8);
+  }
+  .gorb{
+    width:48px;height:48px;border-radius:50%;flex-shrink:0;align-self:center;
+    margin:0 6px;display:grid;place-items:center;cursor:pointer;
+    background:var(--brand);color:#fff;
+    box-shadow:0 6px 16px -6px rgba(30,107,79,.55), inset 0 1px 0 rgba(255,255,255,.25);
+    transition:transform .2s;
+  }
+  .gorb:active{transform:scale(.92);}
+
+  /* ═══ chat sheet ═══ */
+  .scrim{
+    position:absolute;inset:0;background:rgba(16,20,15,.32);
+    opacity:0;pointer-events:none;transition:opacity .35s;z-index:25;
+  }
+  .scrim.show{opacity:1;pointer-events:auto;}
+  .chatsheet{
+    position:absolute;left:0;right:0;bottom:0;height:80%;z-index:30;
+    background:var(--surface);border-top:1px solid var(--line);
+    border-radius:26px 26px 44px 44px;
+    display:flex;flex-direction:column;
+    transform:translateY(105%);transition:transform .45s cubic-bezier(.3,.9,.3,1);
+    box-shadow:0 -18px 45px -18px rgba(16,20,15,.25);
+  }
+  .chatsheet.open{transform:translateY(0);}
+  .chatsheet.dragging{transition:none;}
+  .grab{display:grid;place-items:center;padding:12px 0 6px;cursor:grab;touch-action:none;}
+  .grab i{width:38px;height:4px;border-radius:99px;background:var(--line);}
+  .sheethead{display:flex;align-items:center;justify-content:space-between;padding:2px 20px 12px;}
+  .sheethead b{font-size:15px;font-weight:600;letter-spacing:-.01em;}
+  .histlink{font-size:12px;font-weight:600;color:var(--brand);cursor:pointer;}
+  .sheetbody{flex:1;overflow-y:auto;padding:6px 20px;display:grid;gap:8px;align-content:start;}
+  .sheetbody::-webkit-scrollbar{width:0;}
+  .sheetcomposer{margin:10px 16px calc(16px + env(safe-area-inset-bottom));}
+  [data-ask]{
+    cursor:pointer;
+    text-decoration:underline dotted;text-decoration-thickness:1.5px;
+    text-decoration-color:var(--brand-mid);text-underline-offset:3px;
+  }
+  [data-ask]:active{background:var(--brand-soft);border-radius:4px;}
+  .ctxbar{padding:0 20px;}
+  .ctxbar:empty{display:none;}
+  .ctxchip{
+    display:inline-flex;align-items:center;gap:7px;
+    background:var(--brand-soft);border:1px solid var(--brand-mid);border-radius:99px;
+    padding:6px 12px;font-size:11px;color:var(--brand);font-weight:600;
+  }
+  .ctxx{font-size:13px;line-height:1;cursor:pointer;opacity:.7;}
+  .ctxx:active{opacity:1;transform:scale(.9);}
+
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+</style>
+</head>
+<body>
+
+<div class="device" id="device">
+  <div class="apphead">
+    <span class="bmark mono">A</span><b>ABC Bank</b>
+  </div>
+
+  <div class="scroll" id="scroll">
+
+    <!-- ═══ VERDICT ═══ -->
+    <section class="verdict">
+      <h1 id="verdictH">Your finances are in a great shape, Joe.</h1>
+
+      <div class="accounts">
+        <div class="acct acct-main">
+          <div class="acct-head"><span class="al mono">checking</span><b class="num" id="balNum" data-ask="checking balance">$1,614.63</b></div>
+          <div class="horizons" id="horizons">
+            <div class="hrow"><span class="hdot ok"></span><b>Now</b><span>Nothing due before Friday's paycheck.</span></div>
+            <div class="hrow"><span class="hdot tight"></span><b>2 weeks</b><span>Tight aug 1–3: rent and two autopays land together. Covered, $86 to spare.</span></div>
+            <div class="hrow"><span class="hdot ok"></span><b>This year</b><span>Saving 18% of take-home. House fund hits $20K in March, four months early.</span></div>
+          </div>
+        </div>
+        <div class="acct acct-sub"><span class="al mono">savings · 4.10% apy</span><b class="num" data-ask="savings balance">$21,480</b></div>
+        <div class="acct acct-goal">
+          <div class="acct-sub" style="padding-bottom:10px"><span class="al mono">goal · house fund</span><b class="num" data-ask="house fund progress">$12,300</b></div>
+          <div class="goaltrack"><span class="goalfill" style="width:62%"></span></div>
+          <div class="goalmeta">62% of $20,000 · on pace for March, four months early</div>
+        </div>
+        <div class="handles" onclick="showScreen('pg-handles')">
+          <span class="hmark">✳</span> ABC handles <b id="handlesHome">2 things</b> for you
+          <span class="harrow">→</span>
+        </div>
+      </div>
+
+
+      <!-- damage control plan (overdraft sim) -->
+      <div class="plan" id="plan">
+        <div class="pt">Here's the plan: no fee, no panic.</div>
+        <p>You're <b>−$600</b>, and your <b>$3,180 paycheck lands tomorrow</b>. The danger is tonight: if the $89 utility autopay hits first, that's a $34 overdraft fee. Three taps fix it:</p>
+        <div class="steps">
+          <div class="step" onclick="this.classList.add('done')"><span class="sn mono">001</span><b>Move $700 from savings</b><span>instant · free</span></div>
+          <div class="step" onclick="this.classList.add('done')"><span class="sn mono">002</span><b>Nudge utility autopay to Thursday</b><span>within terms</span></div>
+          <div class="step" onclick="this.classList.add('done')"><span class="sn mono">003</span><b>Move the $700 back Friday</b><span>auto-scheduled</span></div>
+        </div>
+        <div class="save mono">this plan saves the $34 fee · abc makes money on overdrafts. this app is on your side anyway</div>
+      </div>
+    </section>
+
+    <!-- ═══ WHAT-IF ═══ -->
+    <section class="whatif">
+      <div class="stack" style="margin-bottom:14px">
+        <div class="card" onclick="showScreen('pg-upcoming')" style="cursor:pointer">
+          <div class="chead"><b>Rent leaves in 3 days</b></div>
+          <p><span class="num" data-ask="rent">$1,150</span> on aug 1. Covered after Friday's paycheck. Nothing to do, just so it's never a surprise.</p>
+          <div class="cacts">
+            <span class="cbtn" onclick="event.stopPropagation();cardAct(this,'Holding $100 ✓')">Smooth the squeeze: hold $100 tonight</span>
+          </div>
+        </div>
+        <div class="card" onclick="showScreen('pg-tx')" style="cursor:pointer">
+          <div class="chead"><b>An odd charge at Giant Eagle</b></div>
+          <p><b data-ask="the Giant Eagle charge">−$214.86</b> yesterday, 4× your usual there. Tap to take a look.</p>
+        </div>
+      </div>
+
+      <div class="label"><span>can i afford…</span></div>
+      <div class="chips">
+        <span class="wchip" onclick="openWhatif(0)">$80 dinner</span>
+        <span class="wchip" onclick="openWhatif(1)">$400 flight</span>
+        <span class="wchip" onclick="openWhatif(2)">$1,200 laptop</span>
+      </div>
+    </section>
+
+    <section>
+      <div class="label"><span>simulate</span></div>
+      <div class="chips">
+        <span class="wchip" id="simtoggle" onclick="toggleDamage()">Overdraft</span>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ═══ NOTICED page ═══ -->
+  <div class="scroll" id="pg-noticed" hidden>
+    <section>
+      <div class="askhead">
+        <h2>Noticed</h2>
+      </div>
+      <div class="stack">
+
+        <div class="card">
+          <div class="chead"><b>Dining is running ahead of your usual</b></div>
+          <p><b data-ask="dining spend this month">$412 vs your usual $298</b>, clustered on Saturday nights. Everything else is under. If Saturdays are the plan, $120/weekend keeps July under June.</p>
+          <div class="cacts stack">
+            <span class="cbtn go" onclick="cardAct(this,'Watching Saturdays ✓')">Cap Saturdays at $120, watch it</span>
+            <span class="cbtn" onclick="muteCard(this)">It's fine, show me less</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="chead"><b>2 subscriptions you're not using</b></div>
+          <div class="subrows">
+            <div class="subrow"><span><b style="font-weight:600">Netflix</b><small>$20/mo · last used feb</small></span><span class="cbtn" onclick="cancelSub(this)">Cancel</span></div>
+            <div class="subrow"><span><b style="font-weight:600">Spotify</b><small>$12/mo · last used jan</small></span><span class="cbtn" onclick="cancelSub(this)">Cancel</span></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+  <!-- ═══ ASK page ═══ -->
+  <div class="scroll askpage" id="pg-ask" hidden>
+
+    <div class="threads" id="threadlist">
+      <section>
+        <div class="askhead">
+          <h2>Ask abc</h2>
+          <span class="newthread" onclick="openChat()">+ New</span>
+        </div>
+        <div class="tlist">
+          <div class="thread" onclick="openThread(0)">
+            <div class="th-t"><b>Did I overspend this month?</b><span class="th-time mono">today</span></div>
+            <p>It's $114 over, not a crisis, and it's all one category…</p>
+          </div>
+          <div class="thread" onclick="openThread(1)">
+            <div class="th-t"><b>$400 flight to Denver</b><span class="th-time mono">tue</span></div>
+            <p>Book it after Friday's paycheck and you're clear all month.</p>
+          </div>
+          <div class="thread" onclick="openThread(2)">
+            <div class="th-t"><b>When does the house fund hit $20K?</b><span class="th-time mono">jul 28</span></div>
+            <p>March, four months early at your current 18% savings rate.</p>
+          </div>
+          <div class="thread" onclick="openThread(3)">
+            <div class="th-t"><b>Which subscriptions can go?</b><span class="th-time mono">jul 21</span></div>
+            <p>Netflix and Spotify have been idle since winter. $32/mo back.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="threadview" id="threadview" hidden>
+      <section>
+        <div class="askhead">
+          <span class="backlink" onclick="closeThread()">← All conversations</span>
+        </div>
+        <div class="chatlog" id="chatlog"></div>
+        <div class="composer">
+          <input type="text" placeholder="Ask about your money…" id="chatinput"
+            onkeydown="if(event.key==='Enter')freeChat()">
+          <button class="sendb" onclick="freeChat()">↑</button>
+        </div>
+      </section>
+    </div>
+
+  </div>
+
+  <!-- ═══ WHAT-IF screen ═══ -->
+  <div class="scroll" id="pg-whatif" hidden>
+    <section>
+      <div class="shead"><span class="back" onclick="backHome()">←</span><b>Can I afford it?</b></div>
+      <div class="safehead">
+        <span class="mono">safe to spend today</span>
+        <b class="num" data-ask="safe to spend today">$212</b>
+        <span>without touching savings or the aug 1–3 squeeze</span>
+      </div>
+      <div class="wchips" id="wfchips"></div>
+      <div class="wfadd">
+        <input type="text" placeholder="Add anything… e.g. $250 concert" id="wfinput"
+          onkeydown="if(event.key==='Enter')wfAdd()">
+        <button class="sendb" onclick="wfAdd()">+</button>
+      </div>
+      <div class="curve">
+        <svg viewBox="0 0 290 110" preserveAspectRatio="none">
+          <line x1="0" y1="86" x2="290" y2="86" stroke="#B0472E" stroke-width="1.5" stroke-dasharray="3 4"/>
+          <path d="M0,30 C30,32 50,40 75,58 C95,72 105,80 118,78 C140,74 160,30 190,22 C225,14 260,18 290,16 L290,110 L0,110 Z" fill="#E4F0EA"/>
+          <path d="M0,30 C30,32 50,40 75,58 C95,72 105,80 118,78 C140,74 160,30 190,22 C225,14 260,18 290,16"
+            fill="none" stroke="#7FBFA3" stroke-width="2"/>
+          <circle cx="112" cy="79" r="3.5" fill="#A96A15"/>
+          <text x="112" y="100" text-anchor="middle" font-family="Fragment Mono" font-size="7" fill="#8A928A">aug 3 low</text>
+        </svg>
+        <div class="ck"><i><em></em>your cash, next 30 days</i><i><em class="dash"></em>$0 floor</i></div>
+      </div>
+      <div class="wverdict" id="wv"></div>
+    </section>
+  </div>
+
+  <!-- ═══ TRANSACTION screen ═══ -->
+  <div class="scroll" id="pg-tx" hidden>
+    <section>
+      <div class="shead"><span class="back" onclick="backHome()">←</span><b>Transaction</b><span class="stag mono">jul 19</span></div>
+      <div class="txhead">
+        <span class="txico">🛒</span>
+        <div><b>Giant Eagle</b><span>groceries · yesterday 6:42 pm</span></div>
+        <span class="txamt num" data-ask="the Giant Eagle charge">−$214.86</span>
+      </div>
+      <div class="anomaly">This is <b>4× your usual</b> here: you've averaged <b>$52</b> across 31 visits. Could be a big stock-up, could be a card issue. You'd know.</div>
+      <div class="hist">
+        <div class="label" style="margin-bottom:6px"><span>your last 12 visits</span><span class="num">avg $52</span></div>
+        <svg viewBox="0 0 280 54">
+          <line x1="0" y1="40" x2="280" y2="40" stroke="#E1E6E0" stroke-width="1"/>
+          <circle cx="12" cy="38" r="3" fill="#7FBFA3"/><circle cx="35" cy="36" r="3" fill="#7FBFA3"/>
+          <circle cx="58" cy="39" r="3" fill="#7FBFA3"/><circle cx="81" cy="34" r="3" fill="#7FBFA3"/>
+          <circle cx="104" cy="37" r="3" fill="#7FBFA3"/><circle cx="127" cy="35" r="3" fill="#7FBFA3"/>
+          <circle cx="150" cy="38" r="3" fill="#7FBFA3"/><circle cx="173" cy="33" r="3" fill="#7FBFA3"/>
+          <circle cx="196" cy="36" r="3" fill="#7FBFA3"/><circle cx="219" cy="38" r="3" fill="#7FBFA3"/>
+          <circle cx="242" cy="35" r="3" fill="#7FBFA3"/><circle cx="265" cy="8" r="4.5" fill="#A96A15"/>
+        </svg>
+      </div>
+      <div class="isnorm">
+        <span class="bad" onclick="tx(false)">Looks wrong</span>
+        <span onclick="tx(true)">It's fine</span>
+      </div>
+      <div class="txresult" id="txr"></div>
+    </section>
+  </div>
+
+  <!-- ═══ UPCOMING screen ═══ -->
+  <div class="scroll" id="pg-upcoming" hidden>
+    <section>
+      <div class="shead"><span class="back" onclick="backHome()">←</span><b>Next 30 days</b><span class="stag mono">14 charges</span></div>
+      <div class="tl">
+        <div class="tlrow in"><span class="tld mono">fri jul 25</span><div class="tlm"><b>Paycheck</b><span data-ask="your paycheck" class="tv in num">+$3,180</span></div><div class="tls">direct deposit · usually clears ~6 am</div>
+          <span class="tlact" onclick="tlDo(this,'Scheduled ✓')">Move $200 to house fund when it clears</span></div>
+        <div class="tlrow"><span class="tld mono">mon jul 28</span><div class="tlm"><b>Car insurance</b><span data-ask="car insurance" class="tv num">−$164</span></div><div class="tls">covered ✓</div></div>
+        <div class="tlrow tight"><span class="tld mono">fri aug 1</span><div class="tlm"><b>Rent</b><span data-ask="rent" class="tv num">−$1,150</span></div><div class="tls">covered, but this is the squeeze: $86 spare through aug 3</div></div>
+        <div class="tlrow tight"><span class="tld mono">sat aug 2</span><div class="tlm"><b>Utility autopay</b><span data-ask="the utility autopay" class="tv num">−$89</span></div><div class="tls">lands inside the squeeze · watched</div>
+          <span class="tlact" onclick="tlDo(this,'Protected ✓')">Protect it: cover from savings if short</span></div>
+        <div class="tlrow off"><span class="tld mono">sun aug 3</span><div class="tlm"><b>Netflix</b><span data-ask="the cancelled Netflix charge" class="tv num">−$20</span></div><div class="tls">won't charge, cancelled jul 20</div>
+          <span class="tlact" onclick="tlDo(this,'Re-subscribed ✓')">Changed your mind? Re-subscribe</span></div>
+        <div class="tlrow"><span class="tld mono">tue aug 5</span><div class="tlm"><b>Visa autopay</b><span data-ask="the Visa autopay" class="tv num">−$642</span></div><div class="tls">full statement balance · covered after payday</div></div>
+        <div class="tlrow in"><span class="tld mono">fri aug 8</span><div class="tlm"><b>Paycheck</b><span data-ask="your paycheck" class="tv in num">+$3,180</span></div><div class="tls">everything after this is easy</div></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ═══ HANDLES screen ═══ -->
+  <div class="scroll" id="pg-handles" hidden>
+    <section>
+      <div class="shead"><span class="back" onclick="backHome()">←</span><b>What abc does for you</b><span class="stag mono" id="handlesCount">2 active</span></div>
+
+      <div class="rule">
+        <div class="rt"><b>On payday, move $200 to the house fund</b><span class="cbtn" onclick="rulePause(this)">pause</span></div>
+        <div class="rmeta">active since may · 6 runs · 0 undone</div>
+      </div>
+
+      <div class="rule">
+        <div class="rt"><b>Flag anything 3× my usual at a merchant</b><span class="cbtn" onclick="rulePause(this)">pause</span></div>
+        <div class="rmeta">active since june · caught the giant eagle charge</div>
+      </div>
+
+      <div class="rule offered">
+        <div class="rt"><b>Pay the water bill when it posts</b><span class="cbtn go" onclick="ruleOn(this)">turn on</span></div>
+        <div class="rmeta">offered: I've drafted it right 5× in a row. your call.</div>
+      </div>
+
+      <div id="rulewrap"></div>
+
+      <div class="wfadd" style="margin-top:14px">
+        <input type="text" placeholder="Write your own… e.g. If dining passes $500, tell me" id="ruleinput"
+          onkeydown="if(event.key==='Enter')ruleAdd()">
+        <button class="sendb" onclick="ruleAdd()">+</button>
+      </div>
+
+      <div id="recwrap" hidden></div>
+    </section>
+  </div>
+
+  <nav class="glassnav">
+    <span class="gtab on" data-t="top" onclick="navGo(this)"><span class="gi">⌂</span>Home</span>
+    <span class="gorb" onclick="openChat()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
+    <span class="gtab" data-t="noticed" onclick="navGo(this)"><span class="gi">✳</span>Noticed<span class="gbadge num">2</span></span>
+  </nav>
+
+  <!-- ═══ chat sheet ═══ -->
+  <div class="scrim" id="chatscrim" onclick="closeChat()"></div>
+  <div class="chatsheet" id="chatsheet">
+    <div class="grab" id="chatgrab"><i></i></div>
+    <div class="sheethead">
+      <b>New chat</b>
+      <span class="histlink" onclick="openHistory()">History →</span>
+    </div>
+    <div class="sheetbody" id="sheetlog">
+      <div class="ab">What's on your mind? I can see all your accounts, so ask anything: "can I afford…", "did I pay…", "what changed…"</div>
+    </div>
+    <div class="ctxbar" id="ctxbar"></div>
+    <div class="composer sheetcomposer">
+      <input type="text" placeholder="Ask about your money…" id="sheetinput"
+        onkeydown="if(event.key==='Enter')sheetSend()">
+      <button class="sendb" onclick="sheetSend()">↑</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const device = document.getElementById("device");
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ── damage-control simulation ── */
+let damage = false;
+function toggleDamage(){
+  damage = !damage;
+  device.classList.toggle("damage", damage);
+  document.getElementById("simtoggle").textContent = damage ? "Exit simulation" : "Overdraft";
+  const H = document.getElementById("verdictH");
+  const hz = document.getElementById("horizons");
+  document.getElementById("balNum").textContent = damage ? "−$600.00" : "$1,614.63";
+  if (damage){
+    H.innerHTML = `Your finances took a dip, but you'll recover tomorrow.`;
+    hz.innerHTML = `
+      <div class="hrow"><span class="hdot bad"></span><b>Now</b><span>−$600. One autopay ($89 utility) could trigger a $34 fee tonight.</span></div>
+      <div class="hrow"><span class="hdot ok"></span><b>Tomorrow</b><span>Paycheck clears at ~6 am. Balance recovers to $2,580.</span></div>
+      <div class="hrow"><span class="hdot ok"></span><b>2 weeks</b><span>Back to normal: rent and autopays all covered.</span></div>`;
+  } else {
+    H.innerHTML = `Your finances are in a great shape, Joe.`;
+    hz.innerHTML = `
+      <div class="hrow"><span class="hdot ok"></span><b>Now</b><span>Nothing due before Friday's paycheck.</span></div>
+      <div class="hrow"><span class="hdot tight"></span><b>2 weeks</b><span>Tight aug 1–3: rent and two autopays land together. Covered, $86 to spare.</span></div>
+      <div class="hrow"><span class="hdot ok"></span><b>This year</b><span>Saving 18% of take-home. House fund hits $20K in March, four months early.</span></div>`;
+  }
+}
+
+/* ── screens ── */
+const SCREENS = ["scroll","pg-ask","pg-noticed","pg-whatif","pg-tx","pg-upcoming","pg-handles"];
+let backTarget = "scroll"; // which top-level screen the back arrow returns to
+function showScreen(id){
+  const cur = SCREENS.find(s => !document.getElementById(s).hidden);
+  if (["scroll","pg-ask","pg-noticed"].includes(cur)) backTarget = cur;
+  SCREENS.forEach(s => document.getElementById(s).hidden = (s !== id));
+}
+function backHome(){
+  showScreen(backTarget);
+  const tabKey = backTarget === "pg-noticed" ? "noticed" : (backTarget === "scroll" ? "top" : null);
+  document.querySelectorAll(".gtab").forEach(t => t.classList.toggle("on", t.dataset.t === tabKey));
+}
+
+/* ── what-if screen: free-form items, multi-select ── */
+const WF_LOW = 172; // aug 3 low point with no extra spending
+const WF_ITEMS = [
+  {label:"dinner", amt:80},
+  {label:"flight", amt:400},
+  {label:"laptop", amt:1200},
+];
+let wfSelected = new Set();
+const fmt$ = n => "$" + Math.round(Math.abs(n)).toLocaleString("en-US");
+
+function wfRender(){
+  document.getElementById("wfchips").innerHTML = WF_ITEMS.map((it, i) =>
+    `<span class="wchip num${wfSelected.has(i) ? " on" : ""}" onclick="wfToggle(${i})">` +
+    `${fmt$(it.amt)} ${it.label}` +
+    (it.custom ? `<span class="x" onclick="wfRemove(${i},event)">×</span>` : ``) +
+    `</span>`).join("");
+  wfVerdict();
+}
+function wfToggle(i){
+  wfSelected.has(i) ? wfSelected.delete(i) : wfSelected.add(i);
+  wfRender();
+}
+function wfRemove(i, ev){
+  ev.stopPropagation();
+  WF_ITEMS.splice(i, 1);
+  wfSelected = new Set([...wfSelected].filter(s => s !== i).map(s => s > i ? s - 1 : s));
+  wfRender();
+}
+function wfAdd(){
+  const inp = document.getElementById("wfinput");
+  const m = inp.value.match(/\$?\s*([\d,]+(?:\.\d+)?)/);
+  const amt = m ? parseFloat(m[1].replace(/,/g, "")) : 0;
+  if (!amt){
+    const box = inp.closest(".wfadd");
+    box.classList.add("err"); setTimeout(() => box.classList.remove("err"), 900);
+    return;
+  }
+  const label = inp.value.replace(m[0], "").trim().replace(/\s+/g, " ") || "item";
+  WF_ITEMS.push({label, amt, custom:true});
+  wfSelected.add(WF_ITEMS.length - 1);
+  inp.value = "";
+  wfRender();
+}
+function wfVerdict(){
+  const wv = document.getElementById("wv");
+  const picked = [...wfSelected].map(i => WF_ITEMS[i]);
+  if (!picked.length){
+    wv.innerHTML = `Tap items above, combine as many as you like, or add your own.`;
+    return;
+  }
+  const total = picked.reduce((s, it) => s + it.amt, 0);
+  const low = WF_LOW - total;
+  const pre = picked.length > 1 ? `<b>${picked.length} items · ${fmt$(total)}.</b> ` : ``;
+  if (low >= 50){
+    wv.innerHTML = `${pre}<span class="ok">Safe.</span> Spending ${fmt$(total)} today keeps the aug 3 low at <b>${fmt$(low)}</b>, above the floor.`;
+  } else if (low >= 0){
+    wv.innerHTML = `${pre}<span class="tight">Thin.</span> It clears, but the aug 3 low drops to <b>${fmt$(low)}</b>. After Friday's paycheck it's comfortable.`;
+  } else {
+    const weeks = Math.max(1, Math.round(total / 400));
+    wv.innerHTML = `${pre}<span class="tight">Not from checking.</span> ${fmt$(total)} pushes the aug 3 low to <b>−${fmt$(low)}</b>. Wait for Friday's paycheck, or pull from savings. The house fund slips about <b>${weeks} week${weeks > 1 ? "s" : ""}</b>.`;
+  }
+}
+function openWhatif(i){
+  showScreen("pg-whatif");
+  wfSelected = new Set(i != null ? [i] : []);
+  wfRender();
+}
+
+/* ── transaction screen ── */
+function tx(fine){
+  document.getElementById("txr").innerHTML = fine
+    ? `<b>Got it, learned.</b> I've widened what's normal at Giant Eagle. Big stock-ups won't ping you again.`
+    : `<b>Dispute started.</b> Card frozen for online use, provisional credit requested. I'll put the outcome in your receipts ledger.`;
+}
+
+/* ── noticed card actions ── */
+function cardAct(btn, doneText){
+  btn.textContent = doneText;
+  btn.classList.remove("go");
+  btn.classList.add("donetag");
+}
+function muteCard(btn){
+  const card = btn.closest(".card");
+  card.style.opacity = ".55";
+  btn.closest(".cacts").innerHTML = `<span class="cbtn donetag">Muted ✓</span>`;
+}
+
+/* ── handles: standing rules ── */
+let handlesActive = 2;
+function handlesSync(){
+  document.getElementById("handlesCount").textContent = handlesActive + " active";
+  document.getElementById("handlesHome").textContent = handlesActive + (handlesActive === 1 ? " thing" : " things");
+}
+function rulePause(btn){
+  const rule = btn.closest(".rule");
+  const pausing = !rule.classList.contains("paused");
+  rule.classList.toggle("paused", pausing);
+  btn.textContent = pausing ? "resume" : "pause";
+  handlesActive += pausing ? -1 : 1;
+  handlesSync();
+}
+function ruleOn(btn){
+  const rule = btn.closest(".rule");
+  rule.classList.remove("offered");
+  rule.querySelector(".rmeta").textContent = "active just now · 0 runs · 0 undone";
+  btn.classList.remove("go");
+  btn.textContent = "pause";
+  btn.onclick = () => rulePause(btn);
+  handlesActive += 1;
+  handlesSync();
+  addReceipt("just now", `<b>Turned on:</b> pay the water bill when it posts.`);
+}
+function ruleAdd(){
+  const inp = document.getElementById("ruleinput");
+  const text = inp.value.trim();
+  if (!text){
+    const box = inp.closest(".wfadd");
+    box.classList.add("err"); setTimeout(() => box.classList.remove("err"), 900);
+    return;
+  }
+  const d = document.createElement("div");
+  d.className = "rule";
+  d.innerHTML = `<div class="rt"><b></b><span class="cbtn" onclick="rulePause(this)">pause</span></div>
+    <div class="rmeta">active just now · 0 runs · 0 undone</div>`;
+  d.querySelector("b").textContent = text;
+  document.getElementById("rulewrap").appendChild(d);
+  inp.value = "";
+  handlesActive += 1;
+  handlesSync();
+}
+function addReceipt(when, html){
+  const wrap = document.getElementById("recwrap");
+  wrap.querySelector(".rec-empty")?.remove();
+  const d = document.createElement("div");
+  d.className = "recrow";
+  d.innerHTML = `<span class="rd mono">${when}</span><span class="rx">${html}</span>`;
+  wrap.prepend(d);
+}
+
+/* ── upcoming: timeline actions ── */
+function tlDo(el, doneText){
+  el.textContent = doneText;
+  el.classList.add("done");
+}
+
+/* ── upcoming: open from the checking timeline ── */
+document.getElementById("horizons").addEventListener("click", () => showScreen("pg-upcoming"));
+
+/* ── subscription cancel: propose → confirm → receipt ── */
+function cancelSub(btn){
+  if (btn.classList.contains("confirm")){
+    btn.classList.remove("confirm");
+    btn.classList.add("donetag");
+    btn.textContent = "Cancelled ✓";
+  } else {
+    btn.classList.add("confirm");
+    btn.textContent = "Tap again to confirm";
+    setTimeout(() => {
+      if (btn.classList.contains("confirm")){
+        btn.classList.remove("confirm");
+        btn.textContent = "Cancel";
+      }
+    }, 3000);
+  }
+}
+
+/* ── ask: threads ── */
+const log = document.getElementById("chatlog");
+const THREADS = [
+  [
+    {u:1, h:`I think I overspent this month, what do I do?`},
+    {u:0, h:`That's okay: it's <b>$114 over</b>, not a crisis, and it's all one category. Three moves, in order of ease:
+      <div class="alist">
+        <div class="ai" onclick="this.querySelector('span').textContent='done ✓'"><span class="an mono">001</span><b>Cancel the 2 unused subscriptions</b><span>saves $32/mo</span></div>
+        <div class="ai" onclick="this.querySelector('span').textContent='set ✓'"><span class="an mono">002</span><b>Cap dining at $120/weekend</b><span>quiet alert, only if you pass it</span></div>
+        <div class="ai" onclick="this.querySelector('span').textContent='moved ✓'"><span class="an mono">003</span><b>Skim $114 to savings on payday</b><span>evens the month out</span></div>
+      </div>`},
+  ],
+  [
+    {u:1, h:`Can I afford a $400 flight to Denver?`},
+    {u:0, h:`<b>Tight right now.</b> It would drop your aug 3 low point to −$314 before payroll. Book it after Friday's paycheck and you're clear all month, or move $400 from savings first. Either works.`},
+    {u:1, h:`Ok, I'll wait for Friday.`},
+    {u:0, h:`Good call. I'll remind you Friday morning once the paycheck clears.`},
+  ],
+  [
+    {u:1, h:`When does the house fund hit $20K?`},
+    {u:0, h:`<b>March</b>, four months early. You're saving 18% of take-home this quarter, up from 14% last quarter, and the fund is at $12,300 today.`},
+  ],
+  [
+    {u:1, h:`Which subscriptions can go?`},
+    {u:0, h:`Two look idle: <b>Netflix</b> ($20/mo, last used feb) and <b>Spotify</b> ($12/mo, last used jan). Cancelling both puts <b>$32/mo</b> back in your pocket. Want me to queue the cancellations?`},
+  ],
+];
+function openThread(i){
+  document.getElementById("threadlist").hidden = true;
+  document.getElementById("threadview").hidden = false;
+  log.innerHTML = "";
+  if (i >= 0) THREADS[i].forEach(m => m.u ? addU(m.h) : addA(m.h));
+  document.getElementById("chatinput").focus();
+}
+function closeThread(){
+  document.getElementById("threadview").hidden = true;
+  document.getElementById("threadlist").hidden = false;
+}
+function freeChat(){
+  const inp = document.getElementById("chatinput");
+  const t = inp.value.trim(); if (!t) return;
+  inp.value = "";
+  addU(t);
+  setTimeout(() => addA(`In the full concept this routes to the same engine as the verdict on Home: every answer computed from your accounts, with receipts.`), 500);
+}
+function addU(html){ const d = document.createElement("div"); d.className="ub"; d.innerHTML=html; log.appendChild(d); d.scrollIntoView({behavior:"smooth",block:"nearest"}); }
+function addA(html){ const d = document.createElement("div"); d.className="ab"; d.innerHTML=html; log.appendChild(d); d.scrollIntoView({behavior:"smooth",block:"nearest"}); }
+
+/* ── glass nav ── */
+function navGo(tab){
+  document.querySelectorAll(".gtab").forEach(t => t.classList.remove("on"));
+  tab.classList.add("on");
+  const t = tab.dataset.t;
+  if (t === "noticed"){
+    showScreen("pg-noticed");
+  } else {
+    showScreen("scroll");
+    document.getElementById("scroll").scrollTo({top:0, behavior:"smooth"});
+  }
+}
+
+/* ── chat sheet ── */
+const sheet = document.getElementById("chatsheet");
+const scrim = document.getElementById("chatscrim");
+const sheetlog = document.getElementById("sheetlog");
+function openChat(){
+  sheet.classList.add("open");
+  scrim.classList.add("show");
+  document.getElementById("sheetinput").focus();
+}
+function closeChat(){
+  sheet.classList.remove("open");
+  scrim.classList.remove("show");
+  clearCtx();
+}
+function openHistory(){
+  closeChat();
+  closeThread();
+  showScreen("pg-ask");
+  document.querySelectorAll(".gtab").forEach(t => t.classList.remove("on"));
+}
+let askCtx = null;
+function sheetSend(){
+  const inp = document.getElementById("sheetinput");
+  const t = inp.value.trim(); if (!t) return;
+  inp.value = "";
+  bubble(sheetlog, "ub", t);
+  const reply = askCtx
+    ? `In the full concept I'd answer that against <b>${askCtx.label}</b> (${askCtx.val}) from your live accounts, with receipts.`
+    : `In the full concept this routes to the same engine as the verdict on Home: every answer computed from your accounts, with receipts.`;
+  setTimeout(() => bubble(sheetlog, "ab", reply), 500);
+}
+
+/* tap a key number → chat about it */
+function askAbout(el){
+  askCtx = {label: el.dataset.ask, val: el.textContent.trim()};
+  const bar = document.getElementById("ctxbar");
+  bar.innerHTML = "";
+  const chip = document.createElement("span");
+  chip.className = "ctxchip num";
+  chip.textContent = askCtx.val + " · " + askCtx.label;
+  const x = document.createElement("span");
+  x.className = "ctxx";
+  x.textContent = "×";
+  x.onclick = clearCtx;
+  chip.appendChild(x);
+  bar.appendChild(chip);
+  openChat();
+}
+function clearCtx(){
+  askCtx = null;
+  document.getElementById("ctxbar").innerHTML = "";
+}
+document.querySelectorAll("[data-ask]").forEach(el => {
+  el.addEventListener("click", e => { e.stopPropagation(); askAbout(el); });
+});
+function bubble(target, cls, html){
+  const d = document.createElement("div");
+  d.className = cls; d.innerHTML = html;
+  target.appendChild(d);
+  d.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+/* swipe-down to dismiss */
+{
+  const grab = document.getElementById("chatgrab");
+  let startY = 0, dragY = null;
+  grab.addEventListener("pointerdown", e => {
+    startY = e.clientY; dragY = 0;
+    sheet.classList.add("dragging");
+    grab.setPointerCapture(e.pointerId);
+  });
+  grab.addEventListener("pointermove", e => {
+    if (dragY === null) return;
+    dragY = Math.max(0, e.clientY - startY);
+    sheet.style.transform = `translateY(${dragY}px)`;
+  });
+  const release = () => {
+    if (dragY === null) return;
+    sheet.classList.remove("dragging");
+    sheet.style.transform = "";
+    if (dragY > 90) closeChat();
+    dragY = null;
+  };
+  grab.addEventListener("pointerup", release);
+  grab.addEventListener("pointercancel", release);
+}
+</script>
+
+</body>
+</html>
